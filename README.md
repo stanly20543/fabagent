@@ -8,15 +8,15 @@ manufacturing, equipment, SPC, defect, and yield data.
 ## Structure
 
 FabAgent/
-├── README.md
-├── docs/
-    └── day01.md
-├── src/
-├── tests/
-├── infrastructure/
-├── scripts/
-    └──generate_data.py
-└── .gitignore
+     ├── README.md
+     ├── docs/
+     └── day01.md
+     ├── src/
+     ├── tests/
+     ├── infrastructure/
+     ├── scripts/
+     └──generate_data.py
+     └── .gitignore
 
 ## Problem
 

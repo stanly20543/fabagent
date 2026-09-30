@@ -1,0 +1,22 @@
+selenium==4.25.0
+openpyxl==3.1.5
+requests
+
+boto3
+apache-airflow==3.1.5
+
+# Web UI & API
+apache-airflow-providers-fab
+flask-appbuilder
+connexion[flask]>=2.14,<3
+flask
+
+# Database
+psycopg2-binary
+
+# Executor (Celery)
+apache-airflow-providers-celery
+redis
+
+# Spark
+apache-airflow-providers-apache-spark

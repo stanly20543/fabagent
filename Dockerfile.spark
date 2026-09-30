@@ -1,0 +1,5 @@
+FROM apache/spark:4.0.1-scala2.13-java17-ubuntu
+
+USER root
+RUN apt-get update && apt-get install -y python3.10 python3-pip
+USER spark
