@@ -171,9 +171,9 @@ for lot_id, product_id in lot_ids:
                     value = np.random.normal(param["target"], param["std"] * 4)
                 else:
                     value = np.random.normal(param["target"], param["std"])
-                # inject missing values (2%)
-                if random.random() < 0.02:
-                    value = None
+                # # inject missing values (2%)
+                # if random.random() < 0.02:
+                #     value = None
                 spc_rows.append({
                     "measurement_id": str(uuid.uuid4())[:8],
                     "wafer_id": wafer_id,

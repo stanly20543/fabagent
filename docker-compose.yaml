@@ -62,7 +62,7 @@ x-airflow-common:
     AIRFLOW__CELERY__BROKER_URL: redis://:@redis:6379/0
     AIRFLOW__CORE__FERNET_KEY: ''
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
-    AIRFLOW__CORE__LOAD_EXAMPLES: 'true'
+    AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
     AIRFLOW__CORE__EXECUTION_API_SERVER_URL: 'http://airflow-apiserver:8080/execution/'
     # yamllint disable rule:line-length
     # Use simple http server on scheduler for health checks
@@ -139,6 +139,8 @@ services:
       - SPARK_NO_DAEMONIZE=true
       - SPARK_MODE=worker
       - SPARK_MASTER_URL=spark://spark-master:7077
+      - SPARK_WORKER_CORES=4
+      - SPARK_WORKER_MEMORY=8G
     networks: 
       - airflow-spark-net
 
@@ -168,7 +170,7 @@ services:
       POSTGRES_PASSWORD: airflow
       POSTGRES_DB: airflow
     volumes:
-      - postgres-db-volume:/var/lib/postgresql/data
+      - airflow-postgres-volume:/var/lib/postgresql/data
     ports:
       - "5432:5432"
     healthcheck:
@@ -188,7 +190,7 @@ services:
       POSTGRES_PASSWORD: dbt
       POSTGRES_DB: analytics
     volumes:
-      - postgres-db-volume:/var/lib/postgresql/data
+      - analytics-postgres-volume:/var/lib/postgresql/data
     ports:
       - "5433:5432"
     healthcheck:
@@ -218,7 +220,8 @@ services:
       - airflow-spark-net
       
   minio:
-    image: minio/minio:latest
+    image: stanly20543/minio-ce:RELEASE.2025-10-15 
+    # image: minio/minio:latest
     container_name: minio
     ports:
       - "9000:9000"
@@ -231,7 +234,10 @@ services:
     command: server /data --console-address ":9001"
     healthcheck:
       test:
-        ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+        - CMD
+        - bash
+        - -ec
+        - 'exec 3<>/dev/tcp/127.0.0.1/9000; printf "GET /minio/health/live HTTP/1.0\r\nHost: localhost\r\n\r\n" >&3; IFS= read -r response <&3; [[ "$$response" == *"200"* ]]'
       interval: 10s
       timeout: 5s
       retries: 5
@@ -464,7 +470,8 @@ services:
         condition: service_completed_successfully
 
 volumes:
-  postgres-db-volume:
+  analytics-postgres-volume:
+  airflow-postgres-volume:
 
 networks:
   airflow-spark-net:

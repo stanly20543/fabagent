@@ -1,5 +1,41 @@
 FROM apache/spark:4.0.1-scala2.13-java17-ubuntu
 
 USER root
-RUN apt-get update && apt-get install -y python3.10 python3-pip
+
+ENV SPARK_HOME=/opt/spark
+ENV PATH="/opt/spark/bin:${PATH}"
+
+# Python dependencies required by PySpark
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        python3.10 \
+        python3-pip \
+        curl \
+        ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
+
+# Match the Hadoop version bundled with this Spark distribution.
+ARG HADOOP_VERSION=3.4.1
+ARG AWS_SDK_VERSION=2.24.6
+ARG ICEBERG_VERSION=1.11.0
+
+# Install Hadoop S3A connector and its matching AWS SDK bundle.
+RUN curl -fSL \
+      "https://repo.maven.apache.org/maven2/org/apache/hadoop/hadoop-aws/${HADOOP_VERSION}/hadoop-aws-${HADOOP_VERSION}.jar" \
+      -o "${SPARK_HOME}/jars/hadoop-aws-${HADOOP_VERSION}.jar" && \
+    curl -fSL \
+      "https://repo.maven.apache.org/maven2/software/amazon/awssdk/bundle/${AWS_SDK_VERSION}/bundle-${AWS_SDK_VERSION}.jar" \
+      -o "${SPARK_HOME}/jars/bundle-${AWS_SDK_VERSION}.jar" && \
+    curl -fSL \
+      "https://repo.maven.apache.org/maven2/org/apache/iceberg/iceberg-spark-runtime-4.0_2.13/${ICEBERG_VERSION}/iceberg-spark-runtime-4.0_2.13-${ICEBERG_VERSION}.jar" \
+      -o "${SPARK_HOME}/jars/iceberg-spark-runtime-4.0_2.13-${ICEBERG_VERSION}.jar"
+      
+# Iceberg AWS integration for S3-compatible storage
+RUN curl -fSL \
+      "https://repo.maven.apache.org/maven2/org/apache/iceberg/iceberg-aws-bundle/${ICEBERG_VERSION}/iceberg-aws-bundle-${ICEBERG_VERSION}.jar" \
+      -o "${SPARK_HOME}/jars/iceberg-aws-bundle-${ICEBERG_VERSION}.jar" && \
+    curl -fSL \
+      "https://repo.maven.apache.org/maven2/org/postgresql/postgresql/42.7.8/postgresql-42.7.8.jar" \
+      -o "${SPARK_HOME}/jars/postgresql-42.7.8.jar"
 USER spark
+

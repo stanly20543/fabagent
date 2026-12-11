@@ -23,6 +23,9 @@ MINIO_SECRET_KEY = os.getenv(
 BUCKET_NAME = "fabagent"
 PARQUET_DIR = Path("data/parquet")
 
+# --------------------------------------------------
+# S3 Client
+# --------------------------------------------------
 
 def get_s3_client():
     return boto3.client(
@@ -33,16 +36,26 @@ def get_s3_client():
         region_name="us-east-1",
     )
 
+# --------------------------------------------------
+# Bucket
+# --------------------------------------------------
 
 def ensure_bucket_exists(s3):
     try:
         s3.head_bucket(Bucket=BUCKET_NAME)
         print(f"Bucket already exists: {BUCKET_NAME}")
 
-    except ClientError:
-        print(f"Creating bucket: {BUCKET_NAME}")
-        s3.create_bucket(Bucket=BUCKET_NAME)
+    except ClientError as e:
+        error_code = e.response["Error"].get("Code")
+        if error_code in ("404", "NoSuchBucket", "NotFound"):
+            print(f"Creating bucket: {BUCKET_NAME}")
+            s3.create_bucket(Bucket=BUCKET_NAME)
+        else:
+            raise
 
+# --------------------------------------------------
+# Upload
+# --------------------------------------------------
 
 def upload_parquet_files(s3):
     files = list(PARQUET_DIR.glob("*.parquet"))

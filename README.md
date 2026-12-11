@@ -6,18 +6,26 @@ FabAgent is an end-to-end semiconductor data platform designed to process
 manufacturing, equipment, SPC, defect, and yield data.
 
 ## Structure
-
+```
 FabAgent/
      ├── README.md
+     ├── docker-compose.yaml
+     ├── Dockerfile
+     ├── Dockerfile.spark
+     ├── requirements.txt
      ├── docs/
-     └── day01.md
+     |    └── interview/  
+     |          ├── day01.md
+     |          ├── day02.md
      ├── src/
+     |    ├── csv_to_parquet.py
+     |    └── upload_minio.py
      ├── tests/
      ├── infrastructure/
      ├── scripts/
-     └──generate_data.py
+     |    └── generate_data.py
      └── .gitignore
-
+```
 ## Problem
 
 Semiconductor manufacturing generates large volumes of heterogeneous data
@@ -33,6 +41,7 @@ FabAgent aims to build a reliable data platform that can:
 - support AI-powered yield investigation
 
 ## Architecture
+```
                     ┌───────────────┐
                     │   Equipment   │
                     └───────┬───────┘
@@ -59,6 +68,7 @@ FabAgent aims to build a reliable data platform that can:
                             │
                             ▼
                        Data Mart
+```
 ## Data Sources
 
 ## Technology Stack
